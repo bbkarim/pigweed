@@ -39,6 +39,11 @@ try:
 except ImportError:
     import urllib.parse as urlparse  # type: ignore[no-redef]
 
+try:
+    from urllib.parse import unquote
+except ImportError:
+    from urllib import unquote
+
 # Generated from the following command. May need to be periodically rerun.
 # $ cipd ls infra/tools/cipd | perl -pe "s[.*/][];s/^/    '/;s/\s*$/',\n/;"
 SUPPORTED_PLATFORMS = (
@@ -217,7 +222,7 @@ def https_connect_with_proxy(target_url):
     )
     headers = {}
     if url.username and url.password:
-        auth = '%s:%s' % (url.username, url.password)
+        auth = '%s:%s' % (unquote(url.username), unquote(url.password))
         py_version = sys.version_info.major
         if py_version >= 3:
             headers['Proxy-Authorization'] = 'Basic ' + str(
